@@ -311,7 +311,7 @@ class HwarangApp {
       schedView: 'upcoming', schedSel: undefined, schedForm: null, resultForm: null,
       memberPos: 'all', memberForm: null,
       recYear: null, recOpen: null, recAllAtt: false, recAllGoals: false,
-      vidOpen: null, vidSel: {}, vidKind: {}, vidList: {}, vidAn: {},
+      vidOpen: null, homeVidOpen: null, vidSel: {}, vidKind: {}, vidList: {}, vidAn: {},
       isMobile: window.innerWidth < MOBILE_WIDTH
     };
   }
@@ -1089,7 +1089,12 @@ class HwarangApp {
       const open = s.id === vidOpenId;
       return { ...(open ? vidView(s) : { ...vidView(s), src: '', slotKey: '' }), open, onClick: () => this.setState({ vidOpen: open ? false : s.id }) };
     });
-    const homeVid = st.tab === 'home' && vidGames[0] ? vidView(vidGames[0]) : null;
+    // 홈: 영상 있는 최근 3경기를 영상 탭처럼 줄로 보이고 하나만 펼침(처음엔 가장 최근 경기)
+    const homeOpenId = st.homeVidOpen === undefined || st.homeVidOpen === null ? (vidGames[0] && vidGames[0].id) : st.homeVidOpen;
+    const homeVids = st.tab === 'home' ? vidGames.slice(0, 3).map(s => {
+      const open = s.id === homeOpenId;
+      return { ...(open ? vidView(s) : { ...vidView(s), src: '', slotKey: '' }), open, onClick: () => this.setState({ homeVidOpen: open ? false : s.id }) };
+    }) : [];
     const extraGoals = [goals.merc ? '용병 ' + goals.merc + '골' : '', goals.og ? '상대 자책골 ' + goals.og : '', goals.unk ? '득점자 미상 ' + goals.unk + '골' : ''].filter(Boolean).join(' · ');
 
     return {
@@ -1166,7 +1171,7 @@ class HwarangApp {
       // 기록
       recordsReady: ready && st.tab === 'records',
       videoReady: ready && st.tab === 'video', vidRows, vidEmpty: !vidGames.length,
-      homeVid: homeVid || {}, hasHomeVid: !!homeVid, noHomeVid: !homeVid, goVideo: go('video'),
+      homeVids, hasHomeVid: !!homeVids.length, noHomeVid: !homeVids.length, goVideo: go('video'),
       recYears: recYears.length > 1 ? recYears.map(y => ({ label: y, onClick: () => this.setState({ recYear: y, recOpen: null }), bg: y === recYear ? '#141414' : '#FFFFFF', fg: y === recYear ? '#FFFFFF' : '#141414', bd: y === recYear ? '#141414' : '#E2E1DC' })) : [],
       recSub: recYear + ' 시즌 · 결과는 경기 기록을 넣은 ' + played.length + '경기, 출석은 참석 응답이 있는 ' + attGames.length + '경기 기준',
       recCards: [
