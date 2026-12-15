@@ -1089,11 +1089,19 @@ class HwarangApp {
       const open = s.id === vidOpenId;
       return { ...(open ? vidView(s) : { ...vidView(s), src: '', slotKey: '' }), open, onClick: () => this.setState({ vidOpen: open ? false : s.id }) };
     });
-    // 홈: 영상 있는 최근 3경기를 영상 탭처럼 줄로 보이고 하나만 펼침(처음엔 가장 최근 경기)
-    const homeOpenId = st.homeVidOpen === undefined || st.homeVidOpen === null ? (vidGames[0] && vidGames[0].id) : st.homeVidOpen;
-    const homeVids = st.tab === 'home' ? vidGames.slice(0, 3).map(s => {
-      const open = s.id === homeOpenId;
-      return { ...(open ? vidView(s) : { ...vidView(s), src: '', slotKey: '' }), open, onClick: () => this.setState({ homeVidOpen: open ? false : s.id }) };
+    // 홈: 영상 있는 최근 3경기. 앞의 2경기는 늘 펼쳐 두고, 플레이어는 하나(live)만 — 나머지 펼친 경기는 썸네일(누르면 그 경기로 플레이어가 옮겨 가 재생)
+    // 셋째 경기는 줄만 보이다가 누르면 펼쳐져 플레이어가 옮겨 감. 처음 플레이어는 가장 최근 경기
+    const homeLiveId = st.homeVidOpen && vidGames.slice(0, 3).some(s => s.id === st.homeVidOpen) ? st.homeVidOpen : (vidGames[0] && vidGames[0].id);
+    const homeVids = st.tab === 'home' ? vidGames.slice(0, 3).map((s, i) => {
+      const live = s.id === homeLiveId, open = live || i < 2, v = vidView(s);
+      const play = (ci, t) => () => this.setState({ homeVidOpen: s.id, vidSel: { ...st.vidSel, [s.id]: { i: ci, t, n: Date.now() } } });
+      const curI = Math.max(0, v.chips.findIndex(c => c.bg === '#141414'));
+      const vid = (/\/embed\/([\w-]{6,})\?/.exec(v.src) || [])[1];
+      const onClick = () => this.setState({ homeVidOpen: live ? (i < 2 ? s.id : null) : s.id });
+      if (live) return { ...v, open, live, thumb: false, onClick };
+      return { ...v, src: '', slotKey: '', open, live, thumb: open, onClick, hasMarks: false, hasAn: false,
+        chips: v.chips.map((c, ci) => ({ ...c, onClick: play(ci, 0) })), thumbPlay: play(curI, 0),
+        thumbBg: vid ? 'url(https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg) center/cover #141414' : '#141414' };
     }) : [];
     const extraGoals = [goals.merc ? '용병 ' + goals.merc + '골' : '', goals.og ? '상대 자책골 ' + goals.og : '', goals.unk ? '득점자 미상 ' + goals.unk + '골' : ''].filter(Boolean).join(' · ');
 
