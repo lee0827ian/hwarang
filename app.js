@@ -718,14 +718,16 @@ class HwarangApp {
       return { label: l, onClick: go(k), color: on ? '#141414' : '#6B6B6B', weight: on ? 800 : 600, bar: on ? '#C71F10' : 'transparent' };
     });
     const ui = mob
-      ? { headPad: '10px 16px', logo: '46px', title: '22px', topTabs: 'none', bottomTabs: 'flex', bottomPad: '84px', mainPad: '14px 12px 0', gap: '10px', cardPad: '16px', homeCols: 'minmax(0,1fr)', homeAreas: '"a" "f" "u"', heroDate: '34px', mapH: '160px', groupCols: 'minmax(0,1fr)', groupGap: '6px', pitchMaxHome: '100%', pitchMaxTab: '100%', fmCols: 'minmax(0,1fr)', pageTitle: '22px', schedCols: 'minmax(0,1fr)', listPad: '8px 12px', memberCols: 'minmax(0,1fr)', searchW: '100%', formCols: 'minmax(0,1fr)', formCols3: 'minmax(0,1fr)' }
-      : { headPad: '8px 32px', logo: '52px', title: '23px', topTabs: 'flex', bottomTabs: 'none', bottomPad: '48px', mainPad: '28px 32px 0', gap: '16px', cardPad: '20px 22px', homeCols: 'minmax(0,1fr) minmax(0,440px)', homeAreas: '"a f" "u f"', heroDate: '40px', mapH: '240px', groupCols: '64px minmax(0,1fr)', groupGap: '10px', pitchMaxHome: '100%', pitchMaxTab: '460px', fmCols: 'minmax(0,1.05fr) minmax(0,1fr)', pageTitle: '26px', schedCols: 'repeat(2, minmax(0,1fr))', listPad: '10px 16px', memberCols: 'repeat(2, minmax(0,1fr))', searchW: '260px', formCols: 'repeat(2, minmax(0,1fr))', formCols3: 'repeat(3, minmax(0,1fr))' };
+      ? { headPad: '10px 16px', logo: '46px', title: '22px', topTabs: 'none', bottomTabs: 'flex', bottomPad: '84px', mainPad: '14px 12px 0', gap: '10px', cardPad: '16px', homeCols: 'minmax(0,1fr)', homeAreas: '"a" "f" "u"', homeRows: 'auto', heroDate: '34px', mapH: '160px', groupCols: 'minmax(0,1fr)', groupGap: '6px', pitchMaxHome: '100%', pitchMaxTab: '100%', fmCols: 'minmax(0,1fr)', pageTitle: '22px', schedCols: 'minmax(0,1fr)', listPad: '8px 12px', memberCols: 'minmax(0,1fr)', searchW: '100%', formCols: 'minmax(0,1fr)', formCols3: 'minmax(0,1fr)' }
+      : { headPad: '8px 32px', logo: '52px', title: '23px', topTabs: 'flex', bottomTabs: 'none', bottomPad: '48px', mainPad: '28px 32px 0', gap: '16px', cardPad: '20px 22px', homeCols: 'minmax(0,1fr) minmax(0,440px)', homeAreas: '"a f" "u f"', homeRows: 'auto 1fr', heroDate: '40px', mapH: '240px', groupCols: '64px minmax(0,1fr)', groupGap: '10px', pitchMaxHome: '100%', pitchMaxTab: '460px', fmCols: 'minmax(0,1.05fr) minmax(0,1fr)', pageTitle: '26px', schedCols: 'repeat(2, minmax(0,1fr))', listPad: '10px 16px', memberCols: 'repeat(2, minmax(0,1fr))', searchW: '260px', formCols: 'repeat(2, minmax(0,1fr))', formCols3: 'repeat(3, minmax(0,1fr))' };
 
     // 안내 카드: 불러오는 중 · 오류 · 다음 경기 없음(홈, 포메이션)
-    const needsNext = st.tab === 'home' || st.tab === 'formation';
+    // 홈은 다음 경기가 없어도 최근 기록·영상을 보여 주고 안내는 카드 안에 둔다
+    const needsNext = st.tab === 'formation';
+    const noNextMsg = { title: '등록된 다음 경기가 없어요', text: isAdmin ? '일정 탭에서 "일정 추가"를 눌러 경기를 등록해 주세요.' : '운영진이 일정을 올리면 여기에서 참석 여부를 누를 수 있어요.' };
     const notice = this.loadError ? { title: '연결에 문제가 있어요', text: this.loadError }
       : !loaded ? { title: '불러오는 중이에요', text: '잠시만 기다려 주세요.' }
-      : needsNext && !next ? { title: '등록된 다음 경기가 없어요', text: isAdmin ? '일정 탭에서 "일정 추가"를 눌러 경기를 등록해 주세요.' : '운영진이 일정을 올리면 여기에서 참석 여부를 누를 수 있어요.' }
+      : needsNext && !next ? noNextMsg
       : null;
     const ready = loaded && !this.loadError;
 
@@ -1108,7 +1110,7 @@ class HwarangApp {
     return {
       ui, tabs,
       showNotice: !!notice, notice: notice || {},
-      homeReady: ready && st.tab === 'home' && !!next, fmReady: ready && st.tab === 'formation' && !!next,
+      homeReady: ready && st.tab === 'home', hasNext: !!next, noNext: !next, noNextTitle: noNextMsg.title, noNextText: noNextMsg.text, fmReady: ready && st.tab === 'formation' && !!next,
       schedReady: ready && st.tab === 'schedule', membersReady: ready && st.tab === 'members',
       isAdmin,
       // 홈

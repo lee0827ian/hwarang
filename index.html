@@ -59,10 +59,17 @@
   </sc-if>
 
   <sc-if value="{{ homeReady }}">
-  <div data-screen-label="홈" style="max-width:1120px; margin:0 auto; padding:{{ ui.mainPad }}; display:grid; grid-template-columns:{{ ui.homeCols }}; grid-template-areas:{{ ui.homeAreas }}; gap:{{ ui.gap }}; align-items:start;">
+  <div data-screen-label="홈" style="max-width:1120px; margin:0 auto; padding:{{ ui.mainPad }}; display:grid; grid-template-columns:{{ ui.homeCols }}; grid-template-areas:{{ ui.homeAreas }}; grid-template-rows:{{ ui.homeRows }}; gap:{{ ui.gap }}; align-items:start;">
 
     <div style="grid-area:a; display:flex; flex-direction:column; gap:{{ ui.gap }}; min-width:0;">
 
+      <sc-if value="{{ noNext }}">
+      <div style="background:#FFFFFF; border:1px solid #EAEAE6; border-radius:16px; padding:28px 18px; text-align:center;">
+        <div style="font-size:15px; font-weight:800;">{{ noNextTitle }}</div>
+        <div style="font-size:13px; color:#5F5F5F; margin-top:6px; line-height:1.5;">{{ noNextText }}</div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ hasNext }}">
       <div style="background:#FFFFFF; border:1px solid #EAEAE6; border-radius:16px; overflow:hidden;">
         <div style="padding:{{ ui.cardPad }};">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -186,6 +193,7 @@
           </div>
         </sc-if>
       </div>
+      </sc-if>
 
       <div style="background:#FFFFFF; border:1px solid #EAEAE6; border-radius:16px; padding:{{ ui.cardPad }};">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
